@@ -2,8 +2,8 @@
 <!--
   RichardOS universal ARM64 GSI source overlay.
   Base: LineageOS lineage-24.0 (Android 17).
-  Deliberately excludes all device-vendor, Qualcomm, kernel and proprietary
-  vendor repositories. Device compatibility is supplied by the target device.
+  This overlay adds only the generic common and ARM64 product definitions.
+  Hardware support comes from the target device's existing vendor layer.
 -->
 <manifest>
   <!-- The generic ARM64 GSI product is not in the default sync groups. -->
