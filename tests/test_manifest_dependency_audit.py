@@ -49,18 +49,24 @@ class ManifestDependencyAuditTests(unittest.TestCase):
             errors = audit(local, [upstream])
             self.assertTrue(any("does not match" in error for error in errors))
 
-    def test_local_manifest_pins_both_qualcomm_policy_trees(self):
+    def test_local_manifest_uses_current_lineage24_qualcomm_refs(self):
         root = ET.parse(ROOT / "manifests/mojito-lineage24.xml").getroot()
         projects = {node.get("path"): node for node in root.findall("project")}
-        self.assertEqual(
-            projects["device/qcom/sepolicy"].get("revision"),
-            "3ba04b19a72afb83c5793c7c908670d559a1c5e6",
-        )
-        self.assertEqual(
-            projects["device/qcom/sepolicy_vndr"].get("revision"),
-            "d8b5ffdf51074f0931096991d9e9a9294ad31c98",
-        )
-
+        extensions = {node.get("path"): node for node in root.findall("extend-project")}
+        all_entries = {**projects, **extensions}
+        expected = {
+            "device/qcom/sepolicy": "refs/heads/lineage-24.0",
+            "device/qcom/sepolicy_vndr": "refs/heads/lineage-24.0-legacy-um",
+            "hardware/qcom-caf/bootctrl": "refs/heads/lineage-24.0-caf",
+            "hardware/qcom-caf/common": "refs/heads/lineage-24.0",
+            "hardware/qcom-caf/sm8150/audio": "refs/heads/lineage-24.0-caf-sm8150",
+            "hardware/qcom-caf/sm8150/display": "refs/heads/lineage-24.0-caf-sm8150",
+            "hardware/qcom-caf/sm8150/media": "refs/heads/lineage-24.0-caf-sm8150",
+            "hardware/qcom-caf/wlan": "refs/heads/lineage-24.0-caf",
+        }
+        for path, revision in expected.items():
+            with self.subTest(path=path):
+                self.assertEqual(all_entries[path].get("revision"), revision)
 
 
 if __name__ == "__main__":
