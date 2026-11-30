@@ -32,10 +32,19 @@ jobs:
             snippets/lineage.xml
           sparse-checkout-cone-mode: false
 
-      - name: Audit device manifest dependencies
+      - name: Audit device manifest dependencies and Qualcomm refs
         run: |
           python3 scripts/audit_manifest_dependencies.py \
             manifests/mojito-lineage24.xml \
+            upstream/manifest/default.xml \
+            upstream/manifest/snippets/lineage.xml \
+            --verify-remote-refs
+
+      - name: Audit clean universal GSI manifest
+        run: |
+          python3 scripts/audit_repo_manifests.py manifests/richardos-gsi.xml
+          python3 scripts/audit_gsi_manifest.py \
+            manifests/richardos-gsi.xml \
             upstream/manifest/default.xml \
             upstream/manifest/snippets/lineage.xml
 
@@ -49,12 +58,13 @@ jobs:
             gsi_arm64.mk
           sparse-checkout-cone-mode: false
 
-      - name: Validate experimental GSI metadata against upstream product
-        run: python3 scripts/check-gsi-config.py upstream/device-generic-common/gsi_arm64.mk
+      - name: Validate RichardOS GSI product against upstream
+        run: |
+          python3 scripts/check-gsi-config.py \
+            upstream/device-generic-common/gsi_arm64.mk
 
       - name: Run unit tests
         run: python3 -m unittest discover -s tests -v
-
 
       - name: Check out LineageOS netd target
         uses: actions/checkout@v5
@@ -69,6 +79,7 @@ jobs:
           git -C upstream/system_netd apply --check "$PATCH"
           git -C upstream/system_netd apply "$PATCH"
           git -C upstream/system_netd diff --check
+
       - name: Check out LineageOS bionic target
         uses: actions/checkout@v5
         with:
