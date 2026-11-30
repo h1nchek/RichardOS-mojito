@@ -8,12 +8,13 @@
     "branch": "lineage-24.0"
   },
   "target": {
-    "name": "gsi_arm64",
-    "product_definition": "device/generic/common/gsi_arm64.mk",
+    "name": "richardos_gsi_arm64",
+    "product_definition": "vendor/richardos/config/richardos_gsi.mk",
+    "base_product_definition": "device/generic/common/gsi_arm64.mk",
     "architecture": "arm64",
     "binder_bitness": 64,
     "variant": "userdebug",
-    "lunch_alias": "unverified"
+    "lunch_alias": "richardos_gsi_arm64-userdebug"
   },
   "device_specific": false,
   "image_built": false,

@@ -1,30 +1,21 @@
-# RichardOS branding layer
+# RichardOS product configuration
 
-This directory contains RichardOS-owned product branding, kept separate from
-upstream LineageOS files.
+This directory contains product-level RichardOS makefiles.
 
-## Integration
+## Universal GSI
 
-Include `vendor/richardos/config/branding.mk` from the final
-`device/xiaomi/mojito` product makefile, after the LineageOS product
-configuration has been included:
+- Product: `richardos_gsi_arm64`
+- Lunch target: `richardos_gsi_arm64-userdebug`
+- Base product: `device/generic/common/gsi_arm64.mk`
+- Configuration: `richardos_gsi.mk`
 
-```make
-$(call inherit-product, vendor/richardos/config/branding.mk)
-```
+The GSI product adds RichardOS identity properties only. It does not inherit
+the Redmi Note 10 branding layer and does not add Qualcomm, Xiaomi, kernel or
+proprietary device dependencies.
 
-The exact product makefile and include order must be checked in the synced
-mojito device tree before applying this integration.
+## Redmi Note 10 port
 
-## Properties
-
-- Android product brand: `RichardOS`
-- Product name: `RichardOS_mojito`
-- Model: `Xiaomi Redmi Note 10`
-- RichardOS version: `1.0` (initial branding placeholder)
-- Device identifier: `mojito`
-- Build type: `UNOFFICIAL`
-
-The Android platform version, build ID, security patch level, signing keys,
-and verified-boot configuration remain owned by the platform build system.
-This branding layer does not claim a successful build or boot test.
+`branding.mk` remains the separate mojito product identity layer. Include it
+from the final `device/xiaomi/mojito` product makefile only after checking the
+synced device tree and include order. It is not part of the universal GSI
+product.

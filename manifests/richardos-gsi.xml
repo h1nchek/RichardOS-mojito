@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  RichardOS universal ARM64 GSI source overlay.
+  Base: LineageOS lineage-24.0 (Android 17).
+  This overlay adds only the generic common and ARM64 product definitions.
+  Hardware support comes from the target device's existing vendor layer.
+-->
+<manifest>
+  <!-- The generic ARM64 GSI product is not in the default sync groups. -->
+  <extend-project
+      name="LineageOS/android_device_generic_common"
+      path="device/generic/common"
+      groups="default"
+      revision="refs/heads/lineage-24.0" />
+
+  <!-- Generic ARM64 device definitions are hosted on AOSP's matching tag. -->
+  <extend-project
+      name="device/generic/arm64"
+      path="device/generic/arm64"
+      groups="default"
+      revision="refs/tags/android-17.0.0_r1" />
+</manifest>

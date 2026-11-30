@@ -1,4 +1,7 @@
 import pathlib
+import shutil
+import subprocess
+import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -52,9 +55,6 @@ class RichardOSBuildPipelineTests(unittest.TestCase):
         self.assertIn("does **not** apply RichardOS branding", doc)
 
     def test_gsi_checker_validates_upstream_product_definition(self):
-        import subprocess
-        import tempfile
-
         checker = ROOT / "scripts/check-gsi-config.py"
         with tempfile.TemporaryDirectory() as directory:
             product = pathlib.Path(directory) / "gsi_arm64.mk"
@@ -84,21 +84,18 @@ class RichardOSBuildPipelineTests(unittest.TestCase):
             self.assertIn("PRODUCT_NAME", result.stderr)
 
     def test_gsi_source_set_rejects_mojito_specific_references(self):
-        import shutil
-        import subprocess
-        import tempfile
-
         checker = ROOT / "scripts/check-gsi-config.py"
         with tempfile.TemporaryDirectory() as directory:
             temp_root = pathlib.Path(directory)
             shutil.copytree(ROOT / "gsi", temp_root / "gsi")
+            shutil.copytree(ROOT / "vendor/richardos", temp_root / "vendor/richardos")
             clean = subprocess.run(
                 ["python3", str(checker), "--repo-root", str(temp_root)],
                 capture_output=True, text=True, check=False,
             )
             self.assertEqual(clean.returncode, 0, clean.stderr)
             (temp_root / "gsi" / "accidental-device-reference.mk").write_text(
-                "# device/xiaomi/mojito must never enter a generic GSI source set\\n",
+                "# device/xiaomi/mojito must never enter a generic GSI source set\n",
                 encoding="utf-8",
             )
             contaminated = subprocess.run(
@@ -106,7 +103,7 @@ class RichardOSBuildPipelineTests(unittest.TestCase):
                 capture_output=True, text=True, check=False,
             )
             self.assertNotEqual(contaminated.returncode, 0)
-            self.assertIn("Xiaomi mojito-specific", contaminated.stderr)
+            self.assertIn("device-specific references", contaminated.stderr)
 
     def test_treble_compatibility_sources_are_tracked_but_not_imported(self):
         import json
@@ -117,16 +114,36 @@ class RichardOSBuildPipelineTests(unittest.TestCase):
         generic_tree = next(source for source in catalog["sources"] if source["name"] == "TrebleDroid generic device tree")
         self.assertEqual(generic_tree["android_generation"], 16)
         self.assertEqual(catalog["target_android_generation"], 17)
+
     def test_experimental_gsi_metadata_is_explicitly_unbuilt(self):
         import json
         config = json.loads((ROOT / "gsi/targets.json").read_text())
-        self.assertEqual(config["target"]["name"], "gsi_arm64")
+        self.assertEqual(config["target"]["name"], "richardos_gsi_arm64")
         self.assertEqual(config["target"]["architecture"], "arm64")
         self.assertEqual(config["target"]["binder_bitness"], 64)
-        self.assertEqual(config["target"]["lunch_alias"], "unverified")
+        self.assertEqual(config["target"]["lunch_alias"], "richardos_gsi_arm64-userdebug")
         self.assertFalse(config["image_built"])
         self.assertFalse(config["device_tested"])
         self.assertTrue((ROOT / "gsi/GSI_TESTING.md").is_file())
+
+    def test_gsi_manifest_is_generic_and_contains_no_device_vendor_dependencies(self):
+        manifest = (ROOT / "manifests/richardos-gsi.xml").read_text().lower()
+        self.assertIn("device/generic/common", manifest)
+        self.assertIn("device/generic/arm64", manifest)
+        for forbidden in ("qualcomm", "qcom", "mojito", "sm6150", "xiaomi"):
+            self.assertNotIn(forbidden, manifest)
+        self.assertTrue((ROOT / "vendor/richardos/config/richardos_gsi.mk").is_file())
+        self.assertTrue((ROOT / "vendor/richardos/gsi/AndroidProducts.mk").is_file())
+
+    def test_gsi_product_inherits_upstream_arm64_product_and_has_richardos_identity(self):
+        product = (ROOT / "vendor/richardos/config/richardos_gsi.mk").read_text()
+        self.assertIn("device/generic/common/gsi_arm64.mk", product)
+        self.assertIn("PRODUCT_NAME := richardos_gsi_arm64", product)
+        self.assertIn("PRODUCT_DEVICE := generic_arm64", product)
+        self.assertIn("ro.richardos.device=gsi_arm64", product)
+        script = (ROOT / "scripts/build-gsi.sh").read_text()
+        self.assertIn("lunch richardos_gsi_arm64-userdebug", script)
+        self.assertIn('ln -s "$RICHARDOS_ROOT/vendor/richardos"', script)
 
 
 if __name__ == "__main__":
