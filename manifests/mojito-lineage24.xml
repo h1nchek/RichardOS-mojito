@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Immutable source snapshot reviewed against LineageOS lineage-24.0 manifests and device dependencies on 2026-11-12. -->
+<!-- Device-specific LineageOS 24 source overlay for Redmi Note 10 (mojito). -->
 <manifest>
   <remote name="mojito" fetch="https://github.com/ximi-mojito" />
   <remote name="lineage" fetch="https://github.com/LineageOS" />
@@ -9,24 +9,28 @@
 
   <project path="hardware/xiaomi" name="android_hardware_xiaomi" remote="lineage" revision="6c12251713d74a01636482c9ffbdd9943addbfbf" />
 
-  <!-- SM6150 BoardConfigCommon.mk imports both legacy-UM Qualcomm policy trees. -->
-  <project path="device/qcom/sepolicy" name="android_device_qcom_sepolicy" remote="lineage" revision="3ba04b19a72afb83c5793c7c908670d559a1c5e6" />
-  <project path="device/qcom/sepolicy_vndr" name="android_device_qcom_sepolicy_vndr" remote="lineage" revision="d8b5ffdf51074f0931096991d9e9a9294ad31c98" />
+  <!-- Qualcomm policy trees: revisions follow snippets/lineage.xml. -->
+  <project path="device/qcom/sepolicy" name="android_device_qcom_sepolicy" remote="lineage" revision="refs/heads/lineage-24.0" />
+  <!-- Keep the checkout at device/qcom/sepolicy_vndr because BoardConfigCommon.mk includes SEPolicy.mk there. -->
+  <project path="device/qcom/sepolicy_vndr" name="android_device_qcom_sepolicy_vndr" remote="lineage" revision="refs/heads/lineage-24.0-legacy-um" />
 
   <!-- Device-tree dependencies live in LineageOS manifest groups excluded by a default sync. -->
   <extend-project name="LineageOS/android_hardware_google_interfaces" path="hardware/google/interfaces" groups="default" />
   <extend-project name="LineageOS/android_hardware_google_pixel" path="hardware/google/pixel" groups="default" />
-  <extend-project name="LineageOS/android_hardware_qcom_bootctrl" path="hardware/qcom-caf/bootctrl" groups="default" />
-  <extend-project name="LineageOS/android_hardware_qcom-caf_common" path="hardware/qcom-caf/common" groups="default" />
-  <extend-project name="LineageOS/android_hardware_qcom_audio" path="hardware/qcom-caf/sm8150/audio" groups="default" />
-  <extend-project name="LineageOS/android_hardware_qcom_display" path="hardware/qcom-caf/sm8150/display" groups="default" />
-  <extend-project name="LineageOS/android_hardware_qcom_media" path="hardware/qcom-caf/sm8150/media" groups="default" />
-  <extend-project name="LineageOS/android_hardware_qcom_wlan" path="hardware/qcom-caf/wlan" groups="default" />
-  <extend-project name="LineageOS/android_vendor_qcom_opensource_usb" path="vendor/qcom/opensource/usb" groups="default" />
-  <extend-project name="LineageOS/android_vendor_qcom_opensource_dataservices" path="vendor/qcom/opensource/dataservices" groups="default" />
-  <extend-project name="LineageOS/android_vendor_qcom_opensource_display-commonsys-intf" path="vendor/qcom/opensource/commonsys-intf/display" groups="default" />
-  <extend-project name="LineageOS/android_vendor_qcom_opensource_display" path="vendor/qcom/opensource/display" groups="default" />
-  <extend-project name="LineageOS/android_vendor_qcom_opensource_interfaces" path="vendor/qcom/opensource/interfaces" groups="default" />
+
+  <!-- SM8150 CAF projects use their platform-specific LineageOS 24 branches. -->
+  <extend-project name="LineageOS/android_hardware_qcom_bootctrl" path="hardware/qcom-caf/bootctrl" groups="default" revision="refs/heads/lineage-24.0-caf" />
+  <extend-project name="LineageOS/android_hardware_qcom-caf_common" path="hardware/qcom-caf/common" groups="default" revision="refs/heads/lineage-24.0" />
+  <extend-project name="LineageOS/android_hardware_qcom_audio" path="hardware/qcom-caf/sm8150/audio" groups="default" revision="refs/heads/lineage-24.0-caf-sm8150" />
+  <extend-project name="LineageOS/android_hardware_qcom_display" path="hardware/qcom-caf/sm8150/display" groups="default" revision="refs/heads/lineage-24.0-caf-sm8150" />
+  <extend-project name="LineageOS/android_hardware_qcom_media" path="hardware/qcom-caf/sm8150/media" groups="default" revision="refs/heads/lineage-24.0-caf-sm8150" />
+  <extend-project name="LineageOS/android_hardware_qcom_wlan" path="hardware/qcom-caf/wlan" groups="default" revision="refs/heads/lineage-24.0-caf" />
+
+  <extend-project name="LineageOS/android_vendor_qcom_opensource_usb" path="vendor/qcom/opensource/usb" groups="default" revision="refs/heads/lineage-24.0" />
+  <extend-project name="LineageOS/android_vendor_qcom_opensource_dataservices" path="vendor/qcom/opensource/dataservices" groups="default" revision="refs/heads/lineage-24.0" />
+  <extend-project name="LineageOS/android_vendor_qcom_opensource_display-commonsys-intf" path="vendor/qcom/opensource/commonsys-intf/display" groups="default" revision="refs/heads/lineage-24.0" />
+  <extend-project name="LineageOS/android_vendor_qcom_opensource_display" path="vendor/qcom/opensource/display" groups="default" revision="refs/heads/lineage-24.0" />
+  <extend-project name="LineageOS/android_vendor_qcom_opensource_interfaces" path="vendor/qcom/opensource/interfaces" groups="default" revision="refs/heads/lineage-24.0" />
 
   <project path="kernel/xiaomi/mojito" name="android_kernel_xiaomi_mojito" remote="mojito" revision="87e3f1844a65ef9a1cb965fac6096a7dcd84f6ea" />
 
