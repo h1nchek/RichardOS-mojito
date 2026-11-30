@@ -99,7 +99,7 @@ def main() -> int:
 
     registration_path = args.repo_root / "vendor/richardos/gsi/AndroidProducts.mk"
     registration = read_text(registration_path, "RichardOS GSI AndroidProducts.mk", errors)
-    if "richardos_gsi_arm64-userdebug" not in registration or "richardos_gsi.mk" not in registration:
+    if "$(LOCAL_DIR)/../config/richardos_gsi.mk" not in registration or "richardos_gsi_arm64-userdebug" not in registration:
         errors.append("AndroidProducts.mk does not register the RichardOS GSI lunch target")
 
     if re.search(r"(?i)(?:mojito|sm6150|xiaomi|qualcomm|hardware/qcom|vendor/qcom)", product + registration):
