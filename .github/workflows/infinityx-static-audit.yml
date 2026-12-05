@@ -1,0 +1,75 @@
+name: RichardOS Infinity X static audit
+
+on:
+  push:
+    branches: [infinityx-port]
+  pull_request:
+    branches: [infinityx-port]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infinityx-static-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-audit:
+    name: Static checks (no Android build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out RichardOS
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Check out Infinity X mojito device tree
+        uses: actions/checkout@v5
+        with:
+          repository: Infinity-X-Devices/device_xiaomi_mojito
+          ref: "17"
+          path: upstream/device_xiaomi_mojito
+          persist-credentials: false
+
+      - name: Check out Infinity X SM6150 common tree
+        uses: actions/checkout@v5
+        with:
+          repository: Infinity-X-Devices/device_xiaomi_sm6150-common
+          ref: "17"
+          path: upstream/device_xiaomi_sm6150-common
+          persist-credentials: false
+
+      - name: Validate XML manifests
+        run: |
+          python3 - <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          files = [Path("manifests/infinityx-mojito.xml")]
+          for path in files:
+              ET.parse(path)
+              print(f"PASS: {path}")
+          PY
+
+      - name: Audit Infinity X manifest and device dependencies
+        run: |
+          python3 scripts/audit-infinityx-static.py \
+            --manifest manifests/infinityx-mojito.xml \
+            --device upstream/device_xiaomi_mojito \
+            --common upstream/device_xiaomi_sm6150-common
+
+      - name: Compile Python sources
+        run: python3 -m compileall -q scripts tests
+
+      - name: Check shell syntax
+        shell: bash
+        run: |
+          while IFS= read -r -d '' script; do
+            bash -n "$script"
+          done < <(find scripts -type f -name '*.sh' -print0)
+
+      - name: Check patch whitespace
+        run: git diff --check
