@@ -27,13 +27,13 @@ ANDROID_DIR="$(realpath -m "$ANDROID_DIR")"
 [[ -f "$ANDROID_DIR/device/xiaomi/sm6150-common/BoardConfigCommon.mk" ]] || fail "Missing SM6150 common BoardConfig."
 
 # Verify that this checkout is based on Project Infinity X Android 17.
-MANIFEST_FILE="$ANDROID_DIR/.repo/manifest.xml"
-[[ -f "$MANIFEST_FILE" ]] || fail "Missing resolved repo manifest: $MANIFEST_FILE."
-grep -q 'ProjectInfinity-X/manifest' "$MANIFEST_FILE" || fail "Resolved manifest is not ProjectInfinity-X/manifest."
-grep -Eq 'revision="17"|revision="refs/heads/17"' "$MANIFEST_FILE" || {
-  grep -q 'ProjectInfinity-X/manifest' "$ANDROID_DIR/.repo/manifests/default.xml" 2>/dev/null ||
-    fail "Could not verify the Project Infinity X manifest checkout."
-}
+MANIFEST_CHECKOUT="$ANDROID_DIR/.repo/manifests"
+[[ -d "$MANIFEST_CHECKOUT/.git" || -f "$MANIFEST_CHECKOUT/.git" ]] || fail "Missing manifest Git checkout."
+MANIFEST_URL="$(git -C "$MANIFEST_CHECKOUT" config --get remote.origin.url || true)"
+[[ "$MANIFEST_URL" == "https://github.com/ProjectInfinity-X/manifest" || "$MANIFEST_URL" == "git@github.com:ProjectInfinity-X/manifest.git" ]] ||
+  fail "Manifest remote is not ProjectInfinity-X/manifest (found: ${MANIFEST_URL:-none})."
+git -C "$MANIFEST_CHECKOUT" show-ref --verify --quiet refs/remotes/origin/17 ||
+  fail "Manifest branch origin/17 is not present in the local manifest checkout."
 
 # Fail before invoking Soong/Make if any device-critical source is absent.
 REQUIRED_DEVICE_DIRS=(
@@ -44,6 +44,11 @@ REQUIRED_DEVICE_DIRS=(
 for relative_path in "${REQUIRED_DEVICE_DIRS[@]}"; do
   [[ -d "$ANDROID_DIR/$relative_path" ]] || fail "Missing required device dependency: $relative_path"
 done
+[[ -f "$ANDROID_DIR/kernel/xiaomi/mojito/Makefile" ]] || fail "Kernel source is incomplete: kernel/xiaomi/mojito/Makefile is missing."
+[[ -f "$ANDROID_DIR/vendor/xiaomi/mojito/BoardConfigVendor.mk" ]] || fail "Missing device vendor BoardConfigVendor.mk."
+[[ -f "$ANDROID_DIR/vendor/xiaomi/mojito/mojito-vendor.mk" ]] || fail "Missing device mojito-vendor.mk."
+[[ -f "$ANDROID_DIR/vendor/xiaomi/sm6150-common/BoardConfigVendor.mk" ]] || fail "Missing common vendor BoardConfigVendor.mk."
+[[ -f "$ANDROID_DIR/vendor/xiaomi/sm6150-common/sm6150-common-vendor.mk" ]] || fail "Missing common sm6150-common-vendor.mk."
 
 AVAILABLE_GB="$(df -BG "$ANDROID_DIR" | awk 'NR==2 {gsub(/G/,"",$4); print $4}')"
 [[ -n "$AVAILABLE_GB" ]] || fail "Could not determine free disk space."
