@@ -3,13 +3,21 @@
   RichardOS / Project Infinity X Android 17
   Local device manifest for Xiaomi Redmi Note 10 (mojito).
 
-  Verified upstream branches:
-    Infinity-X-Devices/device_xiaomi_mojito: 17
-    Infinity-X-Devices/device_xiaomi_sm6150-common: 17
+  Verified:
+    Infinity-X-Devices/device_xiaomi_mojito: branch 17
+    Infinity-X-Devices/device_xiaomi_sm6150-common: branch 17
 
-  Kernel and proprietary vendor repositories are intentionally not guessed here:
-  no matching public branch-17 repositories were verified under Infinity-X-Devices.
-  Resolve those dependencies before treating the checkout as build-ready.
+  Kernel:
+    BoardConfig.mk requires kernel/xiaomi/mojito.
+    Infinity-X-Devices/kernel_xiaomi_mojito exists, but currently exposes
+    15-QPR2, 16-QPR0, 16-QPR2 and inline-rom; no branch 17 was found.
+    Do not sync inline-rom as an Android 17-compatible kernel until tested.
+
+  Vendor:
+    TheMuppets/proprietary_vendor_xiaomi_sm6150-common has lineage-23.2,
+    but compatibility with this Infinity X tree is not verified.
+    No matching public mojito device-vendor repository was verified.
+    Vendor projects below are deliberately comments and are NOT synced.
 -->
 <manifest>
     <remote name="infinity-devices"
@@ -24,4 +32,22 @@
              name="device_xiaomi_sm6150-common"
              remote="infinity-devices"
              revision="17" />
+
+    <!-- Candidate only: branch exists, Android 17 compatibility unverified.
+    <project path="kernel/xiaomi/mojito"
+             name="kernel_xiaomi_mojito"
+             remote="infinity-devices"
+             revision="inline-rom" />
+    -->
+
+    <!-- Candidate only: lineage-23.2 exists, Infinity X compatibility unverified.
+    <remote name="muppets" fetch="https://github.com/TheMuppets" />
+    <project path="vendor/xiaomi/sm6150-common"
+             name="proprietary_vendor_xiaomi_sm6150-common"
+             remote="muppets"
+             revision="lineage-23.2" />
+    -->
+
+    <!-- Device-specific vendor/xiaomi/mojito source remains unresolved.
+         Do not add an unrelated/obsolete branch as a substitute. -->
 </manifest>
