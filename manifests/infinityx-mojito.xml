@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  RichardOS / Project Infinity X Android 17
+  Local device manifest for Xiaomi Redmi Note 10 (mojito).
+
+  Verified upstream branches:
+    Infinity-X-Devices/device_xiaomi_mojito: 17
+    Infinity-X-Devices/device_xiaomi_sm6150-common: 17
+
+  Kernel and proprietary vendor repositories are intentionally not guessed here:
+  no matching public branch-17 repositories were verified under Infinity-X-Devices.
+  Resolve those dependencies before treating the checkout as build-ready.
+-->
+<manifest>
+    <remote name="infinity-devices"
+            fetch="https://github.com/Infinity-X-Devices" />
+
+    <project path="device/xiaomi/mojito"
+             name="device_xiaomi_mojito"
+             remote="infinity-devices"
+             revision="17" />
+
+    <project path="device/xiaomi/sm6150-common"
+             name="device_xiaomi_sm6150-common"
+             remote="infinity-devices"
+             revision="17" />
+</manifest>
