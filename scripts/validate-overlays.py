@@ -54,7 +54,7 @@ def main() -> int:
             continue
 
         # Each resource overlay subtree is treated as a separate target package.
-        package_root = path.parents[3] if len(path.parents) > 3 else path.parent
+        package_root = path.parent.parent
         for element in root:
             key = resource_name(element)
             if key is None:
