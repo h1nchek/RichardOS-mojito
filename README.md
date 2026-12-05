@@ -4,30 +4,38 @@
 
 # RichardOS
 
-**A LineageOS-based Android project: experimental ARM64 GSI first, Redmi Note 10 port maintained separately**
+**An Android 17 ROM project based on Project Infinity X**
 
-`mojito` · Snapdragon 678 · ARM64
+`mojito` · Redmi Note 10 · Snapdragon 678 · ARM64
 
 *Your Android. Your rules.*
 
 </div>
 
-> **Project status:** 0.9.0 pre-release preparation, GSI-first. No RichardOS GSI image has been built or validated yet. The Redmi Note 10 (mojito) port is deferred to the 1.0.0 stable release cycle.
+> **Build status — bring-up preparation.** The repository has been switched to an Infinity X Android 17 development track on the `infinityx-port` branch. The local device manifest, static source audit, overlay validator, and GitHub Actions workflow are prepared. **No successful Android build, flashable ZIP, or device boot has been produced or verified.**
 
-## Vision
+## Current status
 
-RichardOS is intended to become a full Android operating system with a coherent **Material You** design language, its own system applications, settings, update experience, and device-specific integration.
+| Area | Status |
+|---|---|
+| Project base | Project Infinity X, Android 17 (`17`) |
+| Target | `infinity_mojito-userdebug` |
+| Local device manifest | Prepared: `manifests/infinityx-mojito.xml` |
+| Device trees | Upstream mojito and SM6150-common branch `17` confirmed |
+| Static CI | Configured for manifest, source-layout, overlay, Python and shell checks |
+| Kernel | **Blocker:** no verified Android 17-compatible mojito kernel source/branch |
+| Vendor blobs | **Blocker:** device and common vendor sources are not yet verified for this base |
+| Settings customization | Not rebased; existing patch targets LineageOS 24.0 and must not be applied to Infinity X as-is |
+| Full ROM build | Not run |
+| Redmi Note 10 boot test | Not run |
 
-The current priority is an experimental ARM64 GSI for compatibility research and tester feedback. Xiaomi Redmi Note 10 (`mojito`) remains a separate device-specific port. The project uses LineageOS as its Android platform foundation; it is not affiliated with LineageOS or Xiaomi.
+Static CI checks repository structure and selected source metadata. It cannot establish that kernel, vendor blobs, device trees, and the Android 17 platform compile together.
 
-## Design goals
+## Project direction
 
-- Material You-inspired interface and dynamic color support.
-- Consistent system UI, quick settings, lock screen, and settings experience.
-- A curated set of RichardOS system applications.
-- Reliable OTA/update infrastructure.
-- Performance, battery-life, and hardware compatibility as priorities.
-- Security features enabled by default, including SELinux enforcing where supported.
+RichardOS aims for a coherent **Material You** experience with a graphite-and-gold visual identity, system-level branding, curated wallpapers, and an integrated Settings hub.
+
+The current engineering target is the Redmi Note 10 (`mojito`) on Project Infinity X Android 17. The immediate milestone is to establish a clean, unmodified Infinity X device baseline before applying RichardOS customizations.
 
 ## Device
 
@@ -35,98 +43,75 @@ The current priority is an experimental ARM64 GSI for compatibility research and
 |---|---|
 | Device | Xiaomi Redmi Note 10 4G |
 | Codename | `mojito` |
-| SoC | Qualcomm Snapdragon 678 |
+| SoC | Qualcomm Snapdragon 678 (SM6150 family) |
 | Architecture | ARM64 |
-| Platform baseline | LineageOS 24.0 (Android 17) |
-| Kernel/device/vendor sources | See [DEVICE_SOURCES.md](docs/DEVICE_SOURCES.md) and [manifest](manifests/mojito-lineage24.xml) |
-
-The inherited source manifest pins candidate device, kernel, and vendor repositories to immutable revisions. A successful sync or static audit does not prove that the target builds or boots.
+| ROM base | Project Infinity X |
+| Android version | 17 |
+| Build target | `infinity_mojito-userdebug` |
 
 ## Repository layout
 
-- `gsi/` — experimental GSI target metadata, compatibility intake and tester guidance. No GSI image has been built yet.
-- `manifests/` — local Android repo manifests.
-- `scripts/` — source audits, guarded device-tree fix, and build helper.
-- `tests/` — unit tests for the helper scripts.
-- `docs/` — device-source notes, design specification, branding guide, and project documentation.
-- `vendor/richardos/config/` — RichardOS product branding layer for integration into the mojito product makefile.
-- `vendor/richardos/branding/` — approved lion mark and original wallpaper SVG masters.
-- `vendor/richardos/overlay/` — warm-gold Material You palette overlay.
-- `vendor/richardos/wallpapers/` — WallpaperPicker2 partner APK source.
-- `scripts/render-wallpapers.sh` — render wallpaper masters to PNG previews.
-- `scripts/install-system-branding.sh` — install product identity, palette, and generated lion boot animation.
-- `scripts/install-wallpaper-overlay.sh` — install Nocturne as the framework default wallpaper.
-- `scripts/install-wallpaper-picker.sh` — add all three wallpapers to WallpaperPicker2.
-- `patches/lineage/Settings/` — native Settings integration patch for LineageOS 24.0.
+- `manifests/infinityx-mojito.xml` — local manifest for the verified mojito and SM6150-common device trees.
+- `scripts/` — source audits, dependency checks, and build helpers.
+- `tests/` — tests for repository helper scripts.
+- `.github/workflows/infinityx-static-audit.yml` — static CI for the Infinity X port branch.
+- `docs/` — port blockers, bring-up notes, design and branding documentation.
+- `vendor/richardos/` — RichardOS product configuration, branding, overlays and wallpaper assets.
+- `patches/lineage/Settings/` — legacy experimental patch; it still targets LineageOS and is not currently part of the Infinity X build.
 
-## Current roadmap
+## Static checks
 
-1. Validate the LineageOS 24.0 generic ARM64 GSI product and exact lunch alias.
-2. Build and inspect an unmodified generic GSI baseline in a suitable development environment.
-3. Integrate RichardOS branding and Settings customizations without importing `mojito` hardware dependencies.
-4. Validate the resulting image and document known limitations before any tester release.
-5. Collect device compatibility reports through the GSI tester intake.
-6. Continue the separate Redmi Note 10 (`mojito`) port.
+The Infinity X static audit workflow checks the local manifest and upstream device-tree layout, runs the overlay XML validator, compiles Python scripts, performs shell syntax checks, and runs whitespace validation.
 
-The first clean baseline compilation procedure is documented in [FIRST_BUILD.md](docs/FIRST_BUILD.md); use `scripts/build-baseline.sh` before applying RichardOS branding or the experimental Settings patch. The initial interface and feature direction is documented in [RICHARDOS_DESIGN.md](docs/RICHARDOS_DESIGN.md). The lion mark, graphite/gold identity, original wallpaper artwork, and framework default-wallpaper overlay installer are documented in [BRANDING.md](docs/BRANDING.md). The first native Settings dashboard patch is documented in [SETTINGS_INTEGRATION.md](docs/SETTINGS_INTEGRATION.md).
-
-## Apply the Settings customization
-
-After syncing the target Settings repository on the `lineage-24.0` branch, apply the experimental RichardOS dashboard patch:
-
-```bash
-bash scripts/apply-settings-patch.sh /path/to/lineage/packages/apps/Settings
-```
-
-The helper checks the repository remote, branch, and working-tree cleanliness, then runs `git apply --check` before applying. The dashboard is an in-Settings entry, not a separate application. Its Status Bar section contains Lineage battery controls, Lock Screen links to native lock-screen notification settings, and Root & System contains read-only device/security diagnostics. The Monet selector applies curated seed colors through Android's existing theme customization setting; System default removes RichardOS overrides and restores wallpaper-derived colors. This has not yet been compiled or tested on-device. Review the resulting diff and compile Settings before using it in a ROM.
-
-## Run source-level tests
-
-The lightweight Python test suite can be run before syncing or building Android:
-
-```bash
-python3 -m unittest discover -s tests -v
-```
-
-The SetupWizard branding tests parse the RichardOS XML overlays, check resource-name
-uniqueness within each values file, and verify that the welcome and finish layouts
-use the lion drawable generated by the branding installer. GitHub Actions also
-checks out the upstream LineageOS Settings `lineage-24.0` branch, applies the
-RichardOS Settings patch in the temporary runner, and runs `git diff --check`
-on the result. These checks validate source integration and repository files;
-they do not replace Android resource compilation or a full ROM build.
+These checks are useful for catching repository-level mistakes before a build host is available. A passing workflow is **not** a successful ROM build and does not validate binary compatibility of kernel or vendor components.
 
 ## Build preparation
 
-A Linux x86_64 build host is required. Plan for at least 8 CPU threads, 32 GB RAM, and 350 GB of free SSD space before sync (80 GB after sync). `scripts/check-build-host.sh` performs a read-only preflight before either build stage.
+A Linux x86_64 build host is required. The current documented planning baseline is at least 8 CPU threads, 32 GB RAM, and 350 GB of free SSD space before source sync. Actual space requirements can vary with build output and caches.
 
-Install the Android `repo` tool and required build dependencies, then run:
+Initialize the Project Infinity X Android 17 source tree and add the local device manifest:
 
 ```bash
-bash scripts/build-baseline.sh "$HOME/android/richardos-mojito"
+mkdir -p "$HOME/android/richardos-mojito"
+cd "$HOME/android/richardos-mojito"
+
+repo init -u https://github.com/ProjectInfinity-X/manifest -b 17 --git-lfs --no-clone-bundle
+mkdir -p .repo/local_manifests
+cp /path/to/RichardOS-mojito/manifests/infinityx-mojito.xml \
+  .repo/local_manifests/richardos-mojito.xml
+
+repo sync -j4 --fail-fast
 ```
 
-The baseline helper runs the repository's unit tests, validates the local manifest and existing source checkout, records the resolved manifest, applies the guarded VINTF correction, audits vendor source paths and VINTF, then compiles the unbranded LineageOS baseline. It does not sync automatically; initialize and sync the source tree using the steps in FIRST_BUILD.md. Apply RichardOS product branding, boot animation, palette, wallpapers, and Settings patch only after the baseline is established. After that baseline succeeds, run `bash scripts/build.sh "$HOME/android/richardos-mojito"` for the RichardOS customization stage; it applies the native Settings Hub patch as well as the branding and wallpaper integrations before rebuilding. The branding installer requires `rsvg-convert` and `zip`; wallpaper rendering also supports Inkscape. These checks do not replace a successful Android build or physical-device testing.
+Replace `/path/to/RichardOS-mojito` with the actual local clone path. Do not start a build until the kernel and both device-specific and common vendor source directories have been resolved and checked for Android 17 compatibility.
 
-Long-running work should be run inside `tmux` so it survives SSH disconnections.
+The baseline helper is intended to build the unmodified device target first:
 
-## Safety
+```bash
+JOBS=4 bash scripts/build-baseline.sh "$HOME/android/richardos-mojito"
+```
 
-Do not flash experimental images unless they are explicitly built for `mojito`, their checksums are verified, and the installation procedure has been tested. Keep an independent backup. Never publish signing keys, passwords, or private credentials.
+It verifies the Project Infinity X manifest checkout, required device/kernel/vendor paths, build dependencies and host resources before invoking:
+
+```bash
+source build/envsetup.sh
+lunch infinity_mojito-userdebug
+m bacon
+```
+
+**Current limitation:** the baseline helper deliberately stops when required kernel or vendor sources are missing. The current local manifest does not yet provide verified kernel or vendor projects, so a successful baseline build must not be assumed. Resolve those dependencies first, then run the helper and retain the complete build log.
+
+## Next bring-up tasks
+
+1. Identify and verify an Android 17-compatible `kernel/xiaomi/mojito` source.
+2. Resolve compatible `vendor/xiaomi/mojito` and `vendor/xiaomi/sm6150-common` blobs.
+3. Sync the complete source tree and run the baseline helper.
+4. Fix compile-time issues revealed by the first real build.
+5. Rebase and validate the Settings customization against the actual Infinity X source.
+6. Integrate RichardOS branding and overlays, rebuild, then perform controlled device testing.
+
+Until those steps are complete, this repository should be treated as **port preparation**, not as a release-ready ROM. Do not flash an image unless it has been built for the exact device, its checksum and installation procedure have been verified, and a backup is available.
 
 ## Licensing
 
-Original scripts and documentation retain their applicable notices. Android platform code, LineageOS components, device trees, kernel sources, and proprietary vendor files retain their upstream licenses and redistribution restrictions. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
-
-
-## Experimental GSI
-
-RichardOS is prioritizing the generic ARM64 GSI. See [GSI preparation](gsi/README.md) and [tester intake](gsi/GSI_TESTING.md). Repository CI validates only target metadata and source files; it does not compile Android. There is no downloadable GSI image or approved device list yet.
-
-
-## Release tracks
-
-- **0.9.0 pre-release:** experimental ARM64 GSI preparation, compatibility research and tester feedback. No installable image is available yet.
-- **1.0.0 stable:** planned stable milestone; the separate Redmi Note 10 (mojito) port is deferred to this release cycle.
-
-See [release strategy](docs/RELEASE_STRATEGY.md), [changelog](CHANGELOG.md), and [GSI preparation](gsi/README.md). A version label is not evidence of a completed build or supported device.
+Original scripts and documentation retain their applicable notices. Android platform code, device trees, kernel sources, and proprietary vendor files retain their upstream licenses and redistribution restrictions. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
