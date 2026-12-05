@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only Ubuntu/Debian package and tool preflight for LineageOS 24 / RichardOS.
+# Read-only Ubuntu/Debian package and tool preflight for Android / RichardOS.
 set -Eeuo pipefail
 
 MODE="${1:-full}"
@@ -20,7 +20,7 @@ required_packages=(
   squashfs-tools xsltproc xxd zip zlib1g-dev
 )
 
-# LineageOS documents libxml2 for current Ubuntu releases, with libxml2-16
+# AOSP-based ROM builds use libxml2 on current Ubuntu releases, with libxml2-16
 # replacing it on Ubuntu 26.04 and newer.
 ubuntu_version=""
 if [[ -r /etc/os-release ]]; then
@@ -63,5 +63,5 @@ if (( ${#missing[@]} || ${#missing_tools[@]} )); then
   exit 1
 fi
 
-echo "PASS: documented LineageOS build packages and required ${MODE} helper tools are present."
+echo "PASS: Android build packages and required ${MODE} helper tools are present."
 echo "This check is read-only; it does not install or change anything."
