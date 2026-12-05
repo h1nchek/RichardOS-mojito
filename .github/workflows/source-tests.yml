@@ -1,8 +1,12 @@
 name: RichardOS source checks
 
+# Legacy LineageOS/GSI checks are retained for main only.
+# Project Infinity X Android 17 has its own workflow: infinityx-static-audit.yml.
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
